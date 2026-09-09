@@ -1,170 +1,2759 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GOMA IA</title>
+
+<meta name="viewport"
+      content="width=device-width,
+      initial-scale=1.0,
+      maximum-scale=1.0,
+      user-scalable=no">
+
+<title>Goma IA</title>
+
+<meta name="description"
+      content="Goma IA — assistant intelligent">
+
+<meta name="theme-color"
+      content="#0b0f14">
+
+<link rel="manifest" href="manifest.json">
+
+<link rel="preconnect"
+      href="https://fonts.googleapis.com">
+
+<link rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet">
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+
 <style>
-  :root{
-    --bg:#0D0D0D;
-    --chat:#212121;
-    --input:#2F2F2F;
-    --gold:#D4AF37;
-    --text:#ECECEC;
-    --text2:#B4B4B4;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
-  body{background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;}
 
-  /* HEADER GRAND */
-.header{
-    text-align:center;
-    padding:25px 20px 15px;
+/* =====================================================
+   VARIABLES
+===================================================== */
+
+:root{
+    --bg:#0b0f14;
+    --sidebar:#10151d;
+    --surface:#141a22;
+    --surface2:#1a222d;
+    --border:rgba(255,255,255,.08);
+
+    --text:#f5f7fb;
+    --muted:#8d98a8;
+
+    --primary:#4f8cff;
+    --primary2:#326fe5;
+
+    --user:#1d2938;
+
+    --radius:17px;
+}
+
+body.light{
+    --bg:#f5f7fa;
+    --sidebar:#ffffff;
+    --surface:#ffffff;
+    --surface2:#eef2f6;
+    --border:rgba(15,23,42,.09);
+
+    --text:#111827;
+    --muted:#64748b;
+
+    --user:#e7efff;
+}
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html,
+body{
+    width:100%;
+    height:100%;
+}
+
+body{
     background:var(--bg);
-    border-bottom:1px solid #2A2A2A;
-  }
-.header h1{
-    font-size:52px;
-    font-weight:900;
-    letter-spacing:5px;
-    color:var(--gold);
-    text-shadow:0 0 25px rgba(212,175,55,0.4);
-    margin-bottom:8px;
-  }
-.header.sub{
-    font-size:14px;
-    color:var(--text2);
-    letter-spacing:1px;
-    line-height:1.6;
-  }
-.header.sub b{color:var(--gold);}
+    color:var(--text);
 
-  /* CHAT */
-.chat-container{flex:1;display:flex;flex-direction:column;max-width:850px;width:100%;margin:0 auto;padding:20px 20px 0;}
-.messages{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:24px;}
+    font-family:"Inter",sans-serif;
 
-.msg{display:flex;gap:16px;max-width:100%;}
-.avatar{width:36px;height:36px;border-radius:6px;background:var(--gold);color:#000;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;flex-shrink:0;}
-.avatar.ai{background:#10A37F;color:#fff;}
-.content{line-height:1.7;font-size:16px;padding-top:5px;}
+    overflow:hidden;
+}
 
-  /* INPUT */
-.input-area{padding:20px;max-width:850px;width:100%;margin:0 auto;}
-.input-box{
-    display:flex;gap:10px;background:var(--input);border-radius:12px;padding:14px 16px;
-    border:1px solid #3A3A3A;
-  }
-.input-box input{
-    flex:1;background:transparent;border:none;color:var(--text);font-size:16px;outline:none;
-  }
-.input-box button{
-    background:var(--gold);border:none;color:#000;width:36px;height:36px;border-radius:8px;
-    font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:bold;
-  }
-.input-box button:hover{opacity:0.8;transform:scale(1.05);}
+button,
+textarea,
+input{
+    font:inherit;
+}
 
-.footer{text-align:center;font-size:12px;color:var(--text2);padding:12px;}
-.typing{color:var(--text2);font-style:italic;padding-left:54px;display:none;}
+button{
+    border:0;
+    cursor:pointer;
+}
 
-.messages::-webkit-scrollbar{width:6px;}
-.messages::-webkit-scrollbar-thumb{background:#3A3A3A;border-radius:10px;}
+
+/* =====================================================
+   APPLICATION
+===================================================== */
+
+.app{
+    width:100%;
+    height:100dvh;
+
+    display:flex;
+
+    position:relative;
+}
+
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+.sidebar{
+    width:270px;
+    height:100%;
+
+    flex:none;
+
+    background:var(--sidebar);
+
+    border-right:1px solid var(--border);
+
+    display:flex;
+    flex-direction:column;
+
+    z-index:100;
+
+    transition:.3s ease;
+}
+
+.brand{
+    height:70px;
+
+    display:flex;
+    align-items:center;
+
+    gap:11px;
+
+    padding:0 17px;
+
+    border-bottom:1px solid var(--border);
+}
+
+.logo{
+    width:39px;
+    height:39px;
+
+    border-radius:12px;
+
+    display:grid;
+    place-items:center;
+
+    color:white;
+
+    background:
+        linear-gradient(
+            135deg,
+            #4f8cff,
+            #7057ff
+        );
+}
+
+.logo i{
+    font-size:17px;
+}
+
+.brand-text{
+    font-family:"Space Grotesk",sans-serif;
+
+    font-size:18px;
+
+    font-weight:700;
+}
+
+.online{
+    display:flex;
+    align-items:center;
+    gap:5px;
+
+    margin-top:3px;
+
+    font-size:9px;
+
+    color:#67d787;
+}
+
+.online span{
+    width:6px;
+    height:6px;
+
+    border-radius:50%;
+
+    background:#22c55e;
+}
+
+
+.new-chat{
+    margin:16px;
+
+    height:46px;
+
+    border-radius:13px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    gap:9px;
+
+    background:var(--primary);
+
+    color:white;
+
+    font-size:13px;
+    font-weight:700;
+
+    transition:.2s;
+}
+
+.new-chat:hover{
+    background:var(--primary2);
+}
+
+
+.history-title{
+    padding:3px 18px 10px;
+
+    font-size:9px;
+
+    color:var(--muted);
+
+    text-transform:uppercase;
+
+    letter-spacing:1.2px;
+
+    font-weight:700;
+}
+
+.history{
+    flex:1;
+
+    overflow-y:auto;
+
+    padding:0 9px;
+}
+
+.history-item{
+    width:100%;
+
+    display:flex;
+    align-items:center;
+
+    gap:10px;
+
+    padding:11px 10px;
+
+    margin-bottom:3px;
+
+    border-radius:10px;
+
+    background:transparent;
+
+    color:var(--muted);
+
+    text-align:left;
+
+    font-size:11px;
+}
+
+.history-item:hover,
+.history-item.active{
+    background:var(--surface2);
+
+    color:var(--text);
+}
+
+.history-item i{
+    width:18px;
+
+    text-align:center;
+}
+
+.history-item span{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+
+.sidebar-bottom{
+    border-top:1px solid var(--border);
+
+    padding:9px;
+}
+
+.side-button{
+    width:100%;
+
+    display:flex;
+    align-items:center;
+
+    gap:11px;
+
+    padding:11px;
+
+    border-radius:10px;
+
+    background:transparent;
+
+    color:var(--muted);
+
+    font-size:11px;
+
+    text-align:left;
+}
+
+.side-button:hover{
+    background:var(--surface2);
+    color:var(--text);
+}
+
+.side-button i{
+    width:18px;
+    text-align:center;
+}
+
+
+/* =====================================================
+   CHAT
+===================================================== */
+
+.chat{
+    flex:1;
+
+    min-width:0;
+
+    height:100%;
+
+    position:relative;
+
+    display:flex;
+    flex-direction:column;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.chat-header{
+    height:70px;
+
+    flex:none;
+
+    padding:0 21px;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    border-bottom:1px solid var(--border);
+
+    background:rgba(11,15,20,.82);
+
+    backdrop-filter:blur(18px);
+
+    z-index:20;
+}
+
+body.light .chat-header{
+    background:rgba(245,247,250,.84);
+}
+
+.header-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.mobile-menu{
+    display:none;
+
+    width:38px;
+    height:38px;
+
+    border-radius:10px;
+
+    background:transparent;
+
+    color:var(--muted);
+}
+
+.mobile-menu:hover{
+    background:var(--surface2);
+}
+
+.ai-small{
+    width:37px;
+    height:37px;
+
+    display:grid;
+    place-items:center;
+
+    border-radius:11px;
+
+    background:rgba(79,140,255,.11);
+
+    color:#78a7ff;
+}
+
+.header-title strong{
+    display:block;
+    font-size:13px;
+}
+
+.header-title span{
+    display:block;
+
+    margin-top:3px;
+
+    color:var(--muted);
+
+    font-size:9px;
+}
+
+.header-actions{
+    display:flex;
+    gap:4px;
+}
+
+.header-button{
+    width:38px;
+    height:38px;
+
+    border-radius:10px;
+
+    background:transparent;
+
+    color:var(--muted);
+}
+
+.header-button:hover{
+    background:var(--surface2);
+    color:var(--text);
+}
+
+
+/* =====================================================
+   MESSAGES
+===================================================== */
+
+.messages{
+    flex:1;
+
+    overflow-y:auto;
+
+    padding:
+        28px
+        20px
+        170px;
+}
+
+.messages-inner{
+    width:min(850px,100%);
+    margin:auto;
+}
+
+
+/* =====================================================
+   WELCOME
+===================================================== */
+
+.welcome{
+    min-height:60vh;
+
+    display:flex;
+    flex-direction:column;
+
+    align-items:center;
+    justify-content:center;
+
+    text-align:center;
+}
+
+.welcome-logo{
+    width:64px;
+    height:64px;
+
+    display:grid;
+    place-items:center;
+
+    border-radius:20px;
+
+    color:white;
+
+    font-size:25px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #4f8cff,
+            #7057ff
+        );
+
+    box-shadow:
+        0 20px 55px rgba(79,140,255,.2);
+
+    margin-bottom:22px;
+}
+
+.welcome h1{
+    font-family:"Space Grotesk",sans-serif;
+
+    font-size:
+        clamp(27px,5vw,38px);
+
+    letter-spacing:-1px;
+
+    margin-bottom:10px;
+}
+
+.welcome p{
+    max-width:540px;
+
+    color:var(--muted);
+
+    font-size:13px;
+
+    line-height:1.7;
+}
+
+
+/* =====================================================
+   SUGGESTIONS
+===================================================== */
+
+.suggestions{
+    width:min(700px,100%);
+
+    margin-top:28px;
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:9px;
+}
+
+.suggestion{
+    padding:14px;
+
+    border-radius:13px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    color:var(--muted);
+
+    text-align:left;
+
+    font-size:11px;
+
+    transition:.2s;
+}
+
+.suggestion:hover{
+    color:var(--text);
+
+    background:var(--surface2);
+
+    border-color:
+        rgba(79,140,255,.3);
+}
+
+.suggestion i{
+    color:#71a0ff;
+
+    margin-right:7px;
+}
+
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+.message{
+    display:flex;
+
+    gap:12px;
+
+    margin-bottom:28px;
+
+    animation:
+        messageIn .25s ease;
+}
+
+@keyframes messageIn{
+
+    from{
+        opacity:0;
+        transform:translateY(6px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+
+}
+
+.avatar{
+    width:34px;
+    height:34px;
+
+    flex:none;
+
+    display:grid;
+    place-items:center;
+
+    border-radius:10px;
+
+    background:var(--surface2);
+
+    color:#72a0ff;
+
+    font-size:11px;
+}
+
+.message.user .avatar{
+    color:var(--text);
+}
+
+.message-body{
+    flex:1;
+
+    min-width:0;
+}
+
+.message-name{
+    font-size:10px;
+
+    font-weight:700;
+
+    margin:
+        3px
+        0
+        7px;
+}
+
+.message-text{
+    font-size:13px;
+
+    line-height:1.75;
+
+    color:var(--text);
+
+    white-space:pre-wrap;
+
+    overflow-wrap:anywhere;
+}
+
+.message.user .message-text{
+    display:inline-block;
+
+    padding:10px 14px;
+
+    border-radius:15px;
+
+    background:var(--user);
+}
+
+
+/* =====================================================
+   TYPING
+===================================================== */
+
+.typing{
+    display:flex;
+
+    gap:5px;
+
+    padding-top:7px;
+}
+
+.typing span{
+    width:6px;
+    height:6px;
+
+    border-radius:50%;
+
+    background:var(--muted);
+
+    animation:
+        typing 1.1s infinite;
+}
+
+.typing span:nth-child(2){
+    animation-delay:.15s;
+}
+
+.typing span:nth-child(3){
+    animation-delay:.3s;
+}
+
+@keyframes typing{
+
+    0%,60%,100%{
+        opacity:.35;
+        transform:translateY(0);
+    }
+
+    30%{
+        opacity:1;
+        transform:translateY(-4px);
+    }
+
+}
+
+
+/* =====================================================
+   COMPOSER
+===================================================== */
+
+.composer-area{
+    position:absolute;
+
+    left:0;
+    right:0;
+    bottom:0;
+
+    padding:
+        15px
+        20px
+        17px;
+
+    background:
+        linear-gradient(
+            to top,
+            var(--bg) 65%,
+            transparent
+        );
+
+    z-index:30;
+}
+
+.composer{
+    width:min(850px,100%);
+
+    margin:auto;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:18px;
+
+    box-shadow:
+        0 15px 50px rgba(0,0,0,.2);
+
+    overflow:hidden;
+}
+
+.composer-main{
+    display:flex;
+    align-items:flex-end;
+
+    padding:8px;
+}
+
+textarea{
+    flex:1;
+
+    min-width:0;
+
+    min-height:43px;
+    max-height:150px;
+
+    resize:none;
+
+    border:0;
+    outline:0;
+
+    background:transparent;
+
+    color:var(--text);
+
+    padding:11px 8px;
+
+    line-height:1.5;
+
+    font-size:13px;
+}
+
+textarea::placeholder{
+    color:var(--muted);
+}
+
+.composer-tools{
+    display:flex;
+    gap:4px;
+}
+
+.tool{
+    width:38px;
+    height:38px;
+
+    display:grid;
+    place-items:center;
+
+    border-radius:10px;
+
+    background:transparent;
+
+    color:var(--muted);
+}
+
+.tool:hover{
+    background:var(--surface2);
+    color:var(--text);
+}
+
+.send{
+    width:39px;
+    height:39px;
+
+    display:grid;
+    place-items:center;
+
+    border-radius:11px;
+
+    color:white;
+
+    background:var(--primary);
+
+    transition:.2s;
+}
+
+.send:hover{
+    background:var(--primary2);
+}
+
+.send:disabled{
+    opacity:.45;
+}
+
+.composer-info{
+    text-align:center;
+
+    padding:
+        0
+        12px
+        8px;
+
+    font-size:9px;
+
+    color:var(--muted);
+}
+
+
+/* =====================================================
+   OVERLAY
+===================================================== */
+
+.overlay{
+    display:none;
+}
+
+
+/* =====================================================
+   TOAST
+===================================================== */
+
+.toast{
+    position:fixed;
+
+    left:50%;
+    bottom:25px;
+
+    transform:
+        translate(-50%,20px);
+
+    opacity:0;
+
+    pointer-events:none;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    color:var(--text);
+
+    padding:11px 15px;
+
+    border-radius:11px;
+
+    font-size:11px;
+
+    z-index:500;
+
+    transition:.25s;
+}
+
+.toast.show{
+    opacity:1;
+
+    transform:
+        translate(-50%,0);
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media(max-width:760px){
+
+    .sidebar{
+        position:fixed;
+
+        left:0;
+        top:0;
+        bottom:0;
+
+        transform:
+            translateX(-100%);
+
+        box-shadow:
+            15px 0 50px rgba(0,0,0,.35);
+    }
+
+    .sidebar.open{
+        transform:
+            translateX(0);
+    }
+
+    .overlay{
+        display:block;
+
+        position:fixed;
+
+        inset:0;
+
+        background:rgba(0,0,0,.45);
+
+        z-index:90;
+
+        opacity:0;
+
+        pointer-events:none;
+
+        transition:.25s;
+    }
+
+    .overlay.active{
+        opacity:1;
+
+        pointer-events:auto;
+    }
+
+    .mobile-menu{
+        display:grid;
+        place-items:center;
+    }
+
+    .chat-header{
+        height:64px;
+
+        padding:0 12px;
+    }
+
+    .messages{
+        padding:
+            20px
+            12px
+            155px;
+    }
+
+    .welcome{
+        min-height:65vh;
+    }
+
+    .suggestions{
+        grid-template-columns:1fr;
+    }
+
+    .composer-area{
+        padding:
+            9px
+            9px
+            calc(
+                9px +
+                env(safe-area-inset-bottom)
+            );
+    }
+
+    .tool{
+        display:none;
+    }
+
+    .composer-info{
+        display:none;
+    }
+
+}
+
+
+/* =====================================================
+   PETITS ÉCRANS
+===================================================== */
+
+@media(max-width:390px){
+
+    .brand-text{
+        font-size:16px;
+    }
+
+    .welcome h1{
+        font-size:27px;
+    }
+
+}
+
 </style>
+
 </head>
+
+
 <body>
 
-<div class="header">
-  <h1>GOMA IA</h1>
-  <div class="sub">
-    Intelligence artificielle développée à Goma<br>
-    <b>par DALZON ENTREPRISE</b> • <b>M'bal Mulel Salomon</b>
-  </div>
-</div>
 
-<div class="chat-container">
-  <div class="messages" id="messages">
-    <div class="msg">
-      <div class="avatar ai">G</div>
-      <div class="content">
-        Bonjour 👋 Je suis <b>GOMA IA</b>.<br>
-        Je suis une IA développée à Goma par <b>DALZON ENTREPRISE</b> et <b>M'bal Mulel Salomon</b>.<br>
-        Pose moi n'importe quelle question: école, business, tech, vie...
-      </div>
+<div class="app">
+
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+
+        <div class="logo">
+            <i class="fa-solid fa-brain"></i>
+        </div>
+
+        <div>
+
+            <div class="brand-text">
+                Goma IA
+            </div>
+
+            <div class="online">
+                <span></span>
+                Assistant en ligne
+            </div>
+
+        </div>
+
     </div>
-  </div>
-  <div class="typing" id="typing">GOMA IA écrit...</div>
+
+
+    <button class="new-chat"
+            id="newChat">
+
+        <i class="fa-solid fa-plus"></i>
+
+        Nouveau chat
+
+    </button>
+
+
+    <div class="history-title">
+        Conversations
+    </div>
+
+
+    <div class="history"
+         id="history">
+    </div>
+
+
+    <div class="sidebar-bottom">
+
+        <button class="side-button"
+                id="themeButton">
+
+            <i class="fa-solid fa-moon"></i>
+
+            <span>Changer l'apparence</span>
+
+        </button>
+
+
+        <button class="side-button"
+                id="clearButton">
+
+            <i class="fa-solid fa-trash-can"></i>
+
+            <span>Effacer l'historique</span>
+
+        </button>
+
+
+        <button class="side-button"
+                id="aboutButton">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <span>À propos de Goma IA</span>
+
+        </button>
+
+    </div>
+
+</aside>
+
+
+<div class="overlay"
+     id="overlay">
 </div>
 
-<div class="input-area">
-  <div class="input-box">
-    <input type="text" id="input" placeholder="Envoyer un message à GOMA IA" onkeypress="if(event.key==='Enter') send()">
-    <button onclick="send()">➤</button>
-  </div>
-  <div class="footer">© 2026 GOMA IA - DALZON ENTREPRISE - M'bal Mulel Salomon. Tous droits réservés</div>
+
+<!-- =====================================================
+     CHAT
+===================================================== -->
+
+<section class="chat">
+
+
+<header class="chat-header">
+
+    <div class="header-left">
+
+        <button class="mobile-menu"
+                id="openSidebar">
+
+            <i class="fa-solid fa-bars"></i>
+
+        </button>
+
+
+        <div class="ai-small">
+
+            <i class="fa-solid fa-brain"></i>
+
+        </div>
+
+
+        <div class="header-title">
+
+            <strong>
+                Goma IA
+            </strong>
+
+            <span>
+                Assistant intelligent
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="header-actions">
+
+        <button class="header-button"
+                id="topNewChat">
+
+            <i class="fa-solid fa-pen-to-square"></i>
+
+        </button>
+
+
+        <button class="header-button"
+                id="topTheme">
+
+            <i class="fa-solid fa-moon"></i>
+
+        </button>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     MESSAGES
+===================================================== -->
+
+<div class="messages"
+     id="messages">
+
+<div class="messages-inner"
+     id="messagesInner">
+
+
+<div class="welcome"
+     id="welcome">
+
+    <div class="welcome-logo">
+
+        <i class="fa-solid fa-brain"></i>
+
+    </div>
+
+
+    <h1>
+        Comment puis-je vous aider ?
+    </h1>
+
+
+    <p>
+        Je suis Goma IA. Posez-moi une question,
+        faites un calcul ou demandez-moi
+        une explication.
+    </p>
+
+
+    <div class="suggestions">
+
+        <button class="suggestion">
+
+            <i class="fa-solid fa-calculator"></i>
+
+            Combien font 1 + 1 ?
+
+        </button>
+
+
+        <button class="suggestion">
+
+            <i class="fa-solid fa-brain"></i>
+
+            C'est quoi l'intelligence artificielle ?
+
+        </button>
+
+
+        <button class="suggestion">
+
+            <i class="fa-solid fa-location-dot"></i>
+
+            Où se trouve Goma ?
+
+        </button>
+
+
+        <button class="suggestion">
+
+            <i class="fa-solid fa-code"></i>
+
+            C'est quoi HTML ?
+
+        </button>
+
+    </div>
+
 </div>
+
+
+</div>
+
+</div>
+
+
+<!-- =====================================================
+     COMPOSER
+===================================================== -->
+
+<div class="composer-area">
+
+<div class="composer">
+
+<div class="composer-main">
+
+
+<button class="tool"
+        id="attachButton">
+
+    <i class="fa-solid fa-paperclip"></i>
+
+</button>
+
+
+<textarea
+    id="prompt"
+    rows="1"
+    placeholder="Message à Goma IA..."
+    autocomplete="off">
+</textarea>
+
+
+<div class="composer-tools">
+
+    <button class="tool"
+            id="micButton">
+
+        <i class="fa-solid fa-microphone"></i>
+
+    </button>
+
+
+    <button class="send"
+            id="sendButton">
+
+        <i class="fa-solid fa-arrow-up"></i>
+
+    </button>
+
+</div>
+
+
+</div>
+
+
+<div class="composer-info">
+
+    Goma IA — assistant intelligent
+
+</div>
+
+
+</div>
+
+</div>
+
+
+</section>
+
+</div>
+
+
+<div class="toast"
+     id="toast">
+</div>
+
 
 <script>
-// MOTEUR 10000+ RÉPONSES
-const IA = {};
 
-function add(prefix,count,text){
-  for(let i=1;i<=count;i++) IA[prefix+" "+i] = text.replace("{n}",i);
+/* =========================================================
+   ÉLÉMENTS
+========================================================= */
+
+const sidebar =
+    document.getElementById("sidebar");
+
+const overlay =
+    document.getElementById("overlay");
+
+const prompt =
+    document.getElementById("prompt");
+
+const sendButton =
+    document.getElementById("sendButton");
+
+const messages =
+    document.getElementById("messages");
+
+const messagesInner =
+    document.getElementById("messagesInner");
+
+const history =
+    document.getElementById("history");
+
+const toast =
+    document.getElementById("toast");
+
+
+/* =========================================================
+   UTILITAIRE
+========================================================= */
+
+function normalize(text){
+
+    return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .replace(/[!?.,;:()[\]{}'"`]/g," ")
+        .replace(/\s+/g," ")
+        .trim();
+
 }
 
-add("salut",300,"Salut {n} 👋 Comment je peux t'aider?");
-add("bonjour",300,"Bonjour {n}! En quoi puis-je t'aider aujourd'hui?");
-add("goma",600,"Goma {n}: Ville magnifique au bord du lac Kivu. Ville courageuse.");
-add("business",600,"Business {n}: Lance un service digital, vente en ligne, ou restaurant à Goma.");
-add("argent",600,"Argent {n}: Apprends une compétence et monétise-la sur internet.");
-add("devoir",600,"Devoir {n}: Envoie moi l'exercice, je t'explique étape par étape.");
-add("maths",600,"Maths {n}: Utilise les formules de base et pratique chaque jour.");
-add("tech",600,"Tech {n}: L'informatique c'est l'avenir. Commence par HTML, CSS, JS.");
-add("conseil",600,"Conseil {n}: Travaille dur, reste patient, et n'abandonne jamais.");
-add("blague",300,"Blague {n}: Pourquoi l'ordi est allé chez le médecin? Il avait un virus 😂");
 
-IA["qui es tu"]="Je suis GOMA IA. Intelligence artificielle développée à Goma par DALZON ENTREPRISE et M'bal Mulel Salomon.";
-IA["que fais tu"]="Je réponds à tes questions 24/24. Études, Business, Tech, Conseils.";
-IA["merci"]="Avec plaisir 🙏 C'est DALZON ENTREPRISE qui te sert.";
-IA["aide"]="Dis moi ton problème et je vais t'aider.";
+function showToast(text){
 
-function getReponse(msg){
-  msg = msg.toLowerCase().trim();
-  if(IA[msg]) return IA[msg];
-  for(let key in IA){ if(msg.includes(key) && key.length>3) return IA[key]; }
+    toast.textContent=text;
 
-  if(msg.includes("prix")) return "DALZON ENTREPRISE: Site web à partir de 50$. App à partir de 150$. Contactez-nous.";
-  if(msg.includes("goma")) return "Goma c'est chez nous ❤️ Ville pleine d'opportunités et de talents.";
-  if(msg.includes("dalzon")) return "DALZON ENTREPRISE: Agence digitale à Goma. Sites, Apps, Design, IA.";
-  if(msg.includes("salomon") || msg.includes("m'bal")) return "M'bal Mulel Salomon: Développeur et fondateur de GOMA IA.";
+    toast.classList.add("show");
 
-  const defaut = [
-    "Je vois. Peux-tu préciser ta question?",
-    "Intéressant. Tu parles de business, école ou Goma?",
-    "GOMA IA est là pour t'aider. Pose moi une autre question."
-  ];
-  return defaut[Math.floor(Math.random()*defaut.length)];
+    setTimeout(
+        () => toast.classList.remove("show"),
+        2300
+    );
+
 }
 
-function send(){
-  const input = document.getElementById('input');
-  const text = input.value.trim();
-  if(!text) return;
 
-  addMsg(text,'user');
-  input.value='';
-  document.getElementById('typing').style.display='block';
+/* =========================================================
+   BASE DE CONNAISSANCES
+========================================================= */
 
-  setTimeout(()=>{
-    document.getElementById('typing').style.display='none';
-    addMsg(getReponse(text),'ai');
-  },700);
+const knowledge = {
+
+    /* -------- SALUTATIONS -------- */
+
+    salut:
+        "Salut ! Je suis Goma IA. Comment puis-je vous aider ?",
+
+    bonjour:
+        "Bonjour ! Bienvenue sur Goma IA. Que souhaitez-vous savoir ?",
+
+    bonsoir:
+        "Bonsoir ! Je suis Goma IA. Je suis prêt à répondre à vos questions.",
+
+    hello:
+        "Hello ! Je suis Goma IA. Comment puis-je vous aider ?",
+
+
+    /* -------- IDENTITÉ -------- */
+
+    "qui es tu":
+        "Je suis Goma IA, un assistant intelligent conçu pour dialoguer, expliquer des notions et aider les utilisateurs dans différents domaines.",
+
+    "tu es qui":
+        "Je suis Goma IA, votre assistant intelligent.",
+
+    "quel est ton nom":
+        "Je m'appelle Goma IA.",
+
+    "comment tu t appelles":
+        "Je m'appelle Goma IA.",
+
+    "qui a cree goma ia":
+        "Goma IA est une initiative technologique destinée à explorer et rendre l'intelligence artificielle plus accessible.",
+
+
+    /* -------- POLITESSE -------- */
+
+    merci:
+        "Avec plaisir !",
+
+    "merci beaucoup":
+        "Avec plaisir. Je suis là pour vous aider.",
+
+    "comment ca va":
+        "Je vais bien et je suis prêt à répondre à vos questions.",
+
+    "tu vas bien":
+        "Oui. Je suis prêt à discuter avec vous.",
+
+    "au revoir":
+        "Au revoir ! À bientôt sur Goma IA.",
+
+
+    /* -------- IA -------- */
+
+    "c est quoi l ia":
+        "L'intelligence artificielle, ou IA, désigne des technologies capables d'effectuer certaines tâches qui nécessitent habituellement des capacités humaines, comme comprendre du texte, analyser des données ou reconnaître des images.",
+
+    "c est quoi intelligence artificielle":
+        "L'intelligence artificielle est un domaine de l'informatique qui cherche à créer des systèmes capables d'accomplir des tâches nécessitant habituellement certaines capacités humaines.",
+
+    "a quoi sert l ia":
+        "L'IA peut servir à analyser des données, automatiser certaines tâches, aider à apprendre, traduire des textes, programmer, reconnaître des images et assister les utilisateurs.",
+
+    "c est quoi un robot":
+        "Un robot est une machine programmable capable d'effectuer automatiquement certaines tâches.",
+
+
+    /* -------- GOMA / RDC -------- */
+
+    "ou est goma":
+        "Goma est une ville située dans l'est de la République démocratique du Congo, dans la province du Nord-Kivu, au bord du lac Kivu.",
+
+    "goma est dans quelle province":
+        "Goma est le chef-lieu de la province du Nord-Kivu.",
+
+    "capitale de la rdc":
+        "La capitale de la République démocratique du Congo est Kinshasa.",
+
+    "capitale de la republique democratique du congo":
+        "La capitale de la République démocratique du Congo est Kinshasa.",
+
+    "quelle est la capitale de la rdc":
+        "Kinshasa est la capitale de la République démocratique du Congo.",
+
+    "plus grand pays d afrique":
+        "L'Algérie est le plus grand pays d'Afrique par superficie.",
+
+
+    /* -------- SCIENCES -------- */
+
+    "c est quoi leau":
+        "L'eau est une substance chimique dont la formule est H₂O. Une molécule d'eau contient deux atomes d'hydrogène et un atome d'oxygène.",
+
+    "formule de leau":
+        "La formule chimique de l'eau est H₂O.",
+
+    "c est quoi le soleil":
+        "Le Soleil est une étoile située au centre de notre système solaire.",
+
+    "combien de planetes":
+        "Notre système solaire compte huit planètes.",
+
+    "planete la plus proche du soleil":
+        "Mercure est la planète la plus proche du Soleil.",
+
+    "planete rouge":
+        "Mars est souvent appelée la planète rouge.",
+
+    "satellite naturel de la terre":
+        "La Lune est le satellite naturel de la Terre.",
+
+    "vitesse de la lumiere":
+        "Dans le vide, la lumière se déplace à environ 300 000 kilomètres par seconde.",
+
+    "temperature de congélation de leau":
+        "Dans des conditions normales de pression, l'eau gèle à 0 °C.",
+
+    "temperature debullition de leau":
+        "Dans des conditions normales de pression, l'eau bout à 100 °C.",
+
+
+    /* -------- INFORMATIQUE -------- */
+
+    "c est quoi un ordinateur":
+        "Un ordinateur est une machine électronique capable de recevoir, traiter, stocker et transmettre des informations.",
+
+    "c est quoi internet":
+        "Internet est un vaste réseau mondial qui permet à des appareils de communiquer et d'échanger des informations.",
+
+    "c est quoi html":
+        "HTML signifie HyperText Markup Language. Il sert principalement à structurer le contenu d'une page web.",
+
+    "c est quoi css":
+        "CSS signifie Cascading Style Sheets. Il permet notamment de définir l'apparence et la mise en page d'un site web.",
+
+    "c est quoi javascript":
+        "JavaScript est un langage de programmation largement utilisé pour rendre les pages web interactives et créer des applications.",
+
+    "c est quoi une application":
+        "Une application est un logiciel conçu pour effectuer une ou plusieurs fonctions spécifiques.",
+
+    "c est quoi une ia":
+        "IA signifie intelligence artificielle.",
+
+    "c est quoi un serveur":
+        "Un serveur est un système informatique qui fournit des services ou des ressources à d'autres appareils ou logiciels.",
+
+    "c est quoi une base de donnees":
+        "Une base de données est un système permettant de stocker, organiser et consulter des informations.",
+
+
+    /* -------- MATHÉMATIQUES -------- */
+
+    "combien font 1 plus 1":
+        "1 + 1 = 2.",
+
+    "combien font deux plus deux":
+        "2 + 2 = 4.",
+
+    "combien font 10 plus 10":
+        "10 + 10 = 20.",
+
+    "combien font 10 moins 5":
+        "10 − 5 = 5.",
+
+    "combien font 5 fois 5":
+        "5 × 5 = 25.",
+
+    "combien font 10 divise par 2":
+        "10 ÷ 2 = 5."
+
+};
+
+
+/* =========================================================
+   JOURS
+========================================================= */
+
+const days = {
+
+    lundi:
+        "Lundi est généralement considéré comme le premier jour de la semaine dans la norme internationale ISO 8601.",
+
+    mardi:
+        "Mardi est le deuxième jour de la semaine selon la norme ISO 8601.",
+
+    mercredi:
+        "Mercredi est le troisième jour de la semaine selon la norme ISO 8601.",
+
+    jeudi:
+        "Jeudi est le quatrième jour de la semaine selon la norme ISO 8601.",
+
+    vendredi:
+        "Vendredi est le cinquième jour de la semaine selon la norme ISO 8601.",
+
+    samedi:
+        "Samedi est le sixième jour de la semaine selon la norme ISO 8601.",
+
+    dimanche:
+        "Dimanche est le septième jour de la semaine selon la norme ISO 8601."
+
+};
+
+
+/* =========================================================
+   MOIS
+========================================================= */
+
+const months = {
+
+    janvier:"Janvier est le premier mois de l'année.",
+    fevrier:"Février est le deuxième mois de l'année.",
+    mars:"Mars est le troisième mois de l'année.",
+    avril:"Avril est le quatrième mois de l'année.",
+    mai:"Mai est le cinquième mois de l'année.",
+    juin:"Juin est le sixième mois de l'année.",
+    juillet:"Juillet est le septième mois de l'année.",
+    aout:"Août est le huitième mois de l'année.",
+    septembre:"Septembre est le neuvième mois de l'année.",
+    octobre:"Octobre est le dixième mois de l'année.",
+    novembre:"Novembre est le onzième mois de l'année.",
+    decembre:"Décembre est le douzième mois de l'année."
+
+};
+
+
+/* =========================================================
+   CALCULATRICE
+========================================================= */
+
+function calculate(text){
+
+    let expression = text
+        .replace(/combien font/gi,"")
+        .replace(/calcul/gi,"")
+        .replace(/calcule/gi,"")
+        .replace(/quel est le resultat de/gi,"")
+        .replace(/résultat de/gi,"")
+        .replace(/resultat de/gi,"")
+        .trim();
+
+
+    expression = expression
+        .replace(/×/g,"*")
+        .replace(/x/g,"*")
+        .replace(/÷/g,"/")
+        .replace(/:/g,"/")
+        .replace(/,/g,".");
+
+
+    /*
+       Autorise uniquement les caractères
+       mathématiques de base.
+    */
+
+    if(!/^[0-9+\-*/().%\s]+$/.test(expression)){
+        return null;
+    }
+
+
+    if(
+        !/[+\-*/%]/.test(expression)
+    ){
+        return null;
+    }
+
+
+    try{
+
+        const result =
+            Function(
+                '"use strict";return (' +
+                expression +
+                ')'
+            )();
+
+
+        if(
+            typeof result === "number"
+            &&
+            Number.isFinite(result)
+        ){
+
+            return (
+                expression
+                .replace(/\*/g," × ")
+                .replace(/\//g," ÷ ")
+                +
+                " = " +
+                result
+            );
+
+        }
+
+    }catch(error){}
+
+    return null;
+
 }
 
-function addMsg(text,who){
-  const box = document.getElementById('messages');
-  const avatar = who==='ai'? '<div class="avatar ai">G</div>' : '<div class="avatar">Toi</div>';
-  box.innerHTML += `<div class="msg ${who}">${avatar}<div class="content">${text}</div></div>`;
-  box.scrollTop = box.scrollHeight;
+
+/* =========================================================
+   NOMBRES ÉCRITS EN LETTRES
+========================================================= */
+
+const numberWords = {
+
+    zero:0,
+    un:1,
+    une:1,
+    deux:2,
+    trois:3,
+    quatre:4,
+    cinq:5,
+    six:6,
+    sept:7,
+    huit:8,
+    neuf:9,
+    dix:10,
+    onze:11,
+    douze:12,
+    treize:13,
+    quatorze:14,
+    quinze:15,
+    seize:16,
+    vingt:20,
+    trente:30,
+    quarante:40,
+    cinquante:50,
+    cent:100
+
+};
+
+
+function replaceNumberWords(text){
+
+    for(
+        const [word,value]
+        of Object.entries(numberWords)
+    ){
+
+        text =
+            text.replace(
+                new RegExp(
+                    "\\b"+word+"\\b",
+                    "g"
+                ),
+                value
+            );
+
+    }
+
+    return text;
+
 }
+
+
+/* =========================================================
+   MOTEUR DE RÉPONSE
+========================================================= */
+
+function getAnswer(question){
+
+    const original =
+        question.trim();
+
+    let q =
+        normalize(original);
+
+
+    /*
+       1. Calculs
+    */
+
+    let calc =
+        calculate(q);
+
+    if(calc){
+        return calc;
+    }
+
+
+    /*
+       2. Calculs écrits
+    */
+
+    if(
+        /combien font/.test(q)
+        ||
+        /calcule/.test(q)
+    ){
+
+        const converted =
+            replaceNumberWords(q);
+
+        calc =
+            calculate(converted);
+
+        if(calc){
+            return calc;
+        }
+
+    }
+
+
+    /*
+       3. Correspondance exacte
+    */
+
+    if(
+        knowledge[q]
+    ){
+
+        return knowledge[q];
+
+    }
+
+
+    /*
+       4. Correspondance partielle
+    */
+
+    for(
+        const key in knowledge
+    ){
+
+        if(
+            q.includes(key)
+            ||
+            key.includes(q)
+        ){
+
+            return knowledge[key];
+
+        }
+
+    }
+
+
+    /*
+       5. Jours
+    */
+
+    for(
+        const day in days
+    ){
+
+        if(
+            q.includes(day)
+        ){
+
+            return days[day];
+
+        }
+
+    }
+
+
+    /*
+       6. Mois
+    */
+
+    for(
+        const month in months
+    ){
+
+        if(
+            q.includes(month)
+        ){
+
+            return months[month];
+
+        }
+
+    }
+
+
+    /*
+       7. Questions sur l'heure
+    */
+
+    if(
+        q.includes("quelle heure")
+        ||
+        q.includes("il est quelle heure")
+    ){
+
+        return (
+            "Il est actuellement " +
+            new Date().toLocaleTimeString(
+                "fr-FR",
+                {
+                    hour:"2-digit",
+                    minute:"2-digit"
+                }
+            ) +
+            "."
+        );
+
+    }
+
+
+    /*
+       8. Date
+    */
+
+    if(
+        q.includes("quelle date")
+        ||
+        q.includes("date aujourd hui")
+        ||
+        q.includes("quel jour sommes nous")
+    ){
+
+        return (
+            "Nous sommes le " +
+            new Date().toLocaleDateString(
+                "fr-FR",
+                {
+                    weekday:"long",
+                    day:"numeric",
+                    month:"long",
+                    year:"numeric"
+                }
+            ) +
+            "."
+        );
+
+    }
+
+
+    /*
+       9. QUESTIONS GÉNÉRALES
+    */
+
+    if(
+        q.includes("definition")
+        &&
+        q.includes("internet")
+    ){
+
+        return knowledge[
+            "c est quoi internet"
+        ];
+
+    }
+
+
+    if(
+        q.includes("definition")
+        &&
+        q.includes("ordinateur")
+    ){
+
+        return knowledge[
+            "c est quoi un ordinateur"
+        ];
+
+    }
+
+
+    if(
+        q.includes("definition")
+        &&
+        q.includes("html")
+    ){
+
+        return knowledge[
+            "c est quoi html"
+        ];
+
+    }
+
+
+    if(
+        q.includes("definition")
+        &&
+        q.includes("css")
+    ){
+
+        return knowledge[
+            "c est quoi css"
+        ];
+
+    }
+
+
+    /*
+       10. Réponse inconnue
+    */
+
+    return (
+        "Je ne connais pas encore la réponse exacte " +
+        "à cette question dans ma base locale. " +
+        "Essayez de reformuler votre question ou " +
+        "connectez Goma IA à votre serveur IA pour " +
+        "obtenir des réponses beaucoup plus avancées."
+    );
+
+}
+
+
+/* =========================================================
+   AJOUTER MESSAGE
+========================================================= */
+
+function addMessage(text,type){
+
+    const message =
+        document.createElement("div");
+
+    message.className =
+        "message " + type;
+
+
+    const avatar =
+        document.createElement("div");
+
+    avatar.className =
+        "avatar";
+
+
+    avatar.innerHTML =
+        type === "user"
+        ?
+        '<i class="fa-solid fa-user"></i>'
+        :
+        '<i class="fa-solid fa-brain"></i>';
+
+
+    const body =
+        document.createElement("div");
+
+    body.className =
+        "message-body";
+
+
+    const name =
+        document.createElement("div");
+
+    name.className =
+        "message-name";
+
+    name.textContent =
+        type === "user"
+        ?
+        "Vous"
+        :
+        "Goma IA";
+
+
+    const textElement =
+        document.createElement("div");
+
+    textElement.className =
+        "message-text";
+
+    textElement.textContent =
+        text;
+
+
+    body.appendChild(name);
+
+    body.appendChild(textElement);
+
+    message.appendChild(avatar);
+
+    message.appendChild(body);
+
+    messagesInner.appendChild(message);
+
+
+    messages.scrollTo({
+        top:messages.scrollHeight,
+        behavior:"smooth"
+    });
+
+
+    return message;
+
+}
+
+
+/* =========================================================
+   TYPING
+========================================================= */
+
+function showTyping(){
+
+    const message =
+        document.createElement("div");
+
+    message.className =
+        "message";
+
+    message.id =
+        "typing";
+
+
+    message.innerHTML = `
+
+        <div class="avatar">
+            <i class="fa-solid fa-brain"></i>
+        </div>
+
+        <div class="message-body">
+
+            <div class="message-name">
+                Goma IA
+            </div>
+
+            <div class="typing">
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </div>
+
+        </div>
+    `;
+
+
+    messagesInner.appendChild(message);
+
+
+    messages.scrollTo({
+        top:messages.scrollHeight,
+        behavior:"smooth"
+    });
+
+}
+
+
+function hideTyping(){
+
+    const typing =
+        document.getElementById("typing");
+
+    if(typing){
+        typing.remove();
+    }
+
+}
+
+
+/* =========================================================
+   HISTORIQUE
+========================================================= */
+
+function addHistory(title){
+
+    const item =
+        document.createElement("button");
+
+    item.className =
+        "history-item active";
+
+
+    item.innerHTML = `
+
+        <i class="fa-regular fa-message"></i>
+
+        <span></span>
+
+    `;
+
+
+    item.querySelector("span")
+        .textContent =
+            title.length > 42
+            ?
+            title.substring(0,42)+"..."
+            :
+            title;
+
+
+    history
+        .querySelectorAll(".history-item")
+        .forEach(
+            x => x.classList.remove("active")
+        );
+
+
+    history.prepend(item);
+
+}
+
+
+/* =========================================================
+   ENVOYER
+========================================================= */
+
+let sending=false;
+
+
+async function sendMessage(){
+
+    if(sending){
+        return;
+    }
+
+
+    const text =
+        prompt.value.trim();
+
+
+    if(!text){
+        return;
+    }
+
+
+    sending=true;
+
+    sendButton.disabled=true;
+
+
+    const welcome =
+        document.getElementById("welcome");
+
+    if(welcome){
+        welcome.remove();
+    }
+
+
+    addMessage(
+        text,
+        "user"
+    );
+
+
+    addHistory(text);
+
+
+    prompt.value="";
+
+    prompt.style.height="auto";
+
+
+    showTyping();
+
+
+    await new Promise(
+        resolve =>
+            setTimeout(
+                resolve,
+                450
+            )
+    );
+
+
+    hideTyping();
+
+
+    const answer =
+        getAnswer(text);
+
+
+    addMessage(
+        answer,
+        "ai"
+    );
+
+
+    sending=false;
+
+    sendButton.disabled=false;
+
+}
+
+
+/* =========================================================
+   ENTRÉE
+========================================================= */
+
+sendButton.addEventListener(
+    "click",
+    sendMessage
+);
+
+
+prompt.addEventListener(
+    "keydown",
+    event => {
+
+        if(
+            event.key === "Enter"
+            &&
+            !event.shiftKey
+        ){
+
+            event.preventDefault();
+
+            sendMessage();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   AUTO-HEIGHT
+========================================================= */
+
+prompt.addEventListener(
+    "input",
+    () => {
+
+        prompt.style.height="auto";
+
+        prompt.style.height =
+            Math.min(
+                prompt.scrollHeight,
+                150
+            ) + "px";
+
+    }
+);
+
+
+/* =========================================================
+   SUGGESTIONS
+========================================================= */
+
+function activateSuggestions(){
+
+    document
+        .querySelectorAll(".suggestion")
+        .forEach(button => {
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    prompt.value =
+                        button.textContent.trim();
+
+                    prompt.dispatchEvent(
+                        new Event("input")
+                    );
+
+                    prompt.focus();
+
+                }
+            );
+
+        });
+
+}
+
+activateSuggestions();
+
+
+/* =========================================================
+   NOUVEAU CHAT
+========================================================= */
+
+function newChat(){
+
+    messagesInner.innerHTML = `
+
+        <div class="welcome"
+             id="welcome">
+
+            <div class="welcome-logo">
+
+                <i class="fa-solid fa-brain"></i>
+
+            </div>
+
+            <h1>
+                Comment puis-je vous aider ?
+            </h1>
+
+            <p>
+                Posez-moi une question,
+                faites un calcul ou demandez
+                une explication.
+            </p>
+
+            <div class="suggestions">
+
+                <button class="suggestion">
+                    <i class="fa-solid fa-calculator"></i>
+                    Combien font 1 + 1 ?
+                </button>
+
+                <button class="suggestion">
+                    <i class="fa-solid fa-brain"></i>
+                    C'est quoi l'intelligence artificielle ?
+                </button>
+
+                <button class="suggestion">
+                    <i class="fa-solid fa-location-dot"></i>
+                    Où se trouve Goma ?
+                </button>
+
+                <button class="suggestion">
+                    <i class="fa-solid fa-code"></i>
+                    C'est quoi HTML ?
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+
+    activateSuggestions();
+
+    prompt.focus();
+
+}
+
+
+/* =========================================================
+   BOUTONS NOUVEAU CHAT
+========================================================= */
+
+document
+    .getElementById("newChat")
+    .addEventListener(
+        "click",
+        newChat
+    );
+
+
+document
+    .getElementById("topNewChat")
+    .addEventListener(
+        "click",
+        newChat
+    );
+
+
+/* =========================================================
+   THÈME
+========================================================= */
+
+function updateTheme(){
+
+    const light =
+        document.body.classList.contains("light");
+
+
+    document
+        .querySelectorAll(
+            "#themeButton i,#topTheme i"
+        )
+        .forEach(icon => {
+
+            icon.className =
+                light
+                ?
+                "fa-solid fa-sun"
+                :
+                "fa-solid fa-moon";
+
+        });
+
+}
+
+
+function toggleTheme(){
+
+    document.body.classList.toggle(
+        "light"
+    );
+
+
+    localStorage.setItem(
+        "gomaIA_theme",
+        document.body.classList.contains("light")
+        ?
+        "light"
+        :
+        "dark"
+    );
+
+
+    updateTheme();
+
+}
+
+
+if(
+    localStorage.getItem(
+        "gomaIA_theme"
+    ) === "light"
+){
+
+    document.body.classList.add(
+        "light"
+    );
+
+}
+
+updateTheme();
+
+
+document
+    .getElementById("themeButton")
+    .addEventListener(
+        "click",
+        toggleTheme
+    );
+
+
+document
+    .getElementById("topTheme")
+    .addEventListener(
+        "click",
+        toggleTheme
+    );
+
+
+/* =========================================================
+   EFFACER HISTORIQUE
+========================================================= */
+
+document
+    .getElementById("clearButton")
+    .addEventListener(
+        "click",
+        () => {
+
+            history.innerHTML="";
+
+            showToast(
+                "Historique effacé."
+            );
+
+        }
+    );
+
+
+/* =========================================================
+   À PROPOS
+========================================================= */
+
+document
+    .getElementById("aboutButton")
+    .addEventListener(
+        "click",
+        () => {
+
+            addMessage(
+                "Goma IA est une interface d'assistant intelligent développée pour offrir une expérience simple, moderne et accessible.",
+                "ai"
+            );
+
+            closeSidebar();
+
+        }
+    );
+
+
+/* =========================================================
+   MENU MOBILE
+========================================================= */
+
+const openSidebar =
+    document.getElementById(
+        "openSidebar"
+    );
+
+
+openSidebar.addEventListener(
+    "click",
+    () => {
+
+        sidebar.classList.add(
+            "open"
+        );
+
+        overlay.classList.add(
+            "active"
+        );
+
+    }
+);
+
+
+function closeSidebar(){
+
+    sidebar.classList.remove(
+        "open"
+    );
+
+    overlay.classList.remove(
+        "active"
+    );
+
+}
+
+
+overlay.addEventListener(
+    "click",
+    closeSidebar
+);
+
+
+/* =========================================================
+   MICROPHONE
+========================================================= */
+
+document
+    .getElementById("micButton")
+    .addEventListener(
+        "click",
+        () => {
+
+            const Recognition =
+                window.SpeechRecognition ||
+                window.webkitSpeechRecognition;
+
+
+            if(!Recognition){
+
+                showToast(
+                    "La saisie vocale n'est pas disponible."
+                );
+
+                return;
+
+            }
+
+
+            const recognition =
+                new Recognition();
+
+
+            recognition.lang =
+                "fr-FR";
+
+
+            recognition.interimResults =
+                false;
+
+
+            recognition.onresult =
+                event => {
+
+                    prompt.value =
+                        event.results[0][0]
+                            .transcript;
+
+                    prompt.dispatchEvent(
+                        new Event("input")
+                    );
+
+                    prompt.focus();
+
+                };
+
+
+            recognition.onerror =
+                () => {
+
+                    showToast(
+                        "Impossible d'utiliser le microphone."
+                    );
+
+                };
+
+
+            recognition.start();
+
+        }
+    );
+
+
+/* =========================================================
+   PIÈCE JOINTE
+========================================================= */
+
+document
+    .getElementById("attachButton")
+    .addEventListener(
+        "click",
+        () => {
+
+            showToast(
+                "Les fichiers pourront être ajoutés avec le serveur IA."
+            );
+
+        }
+    );
+
+
+/* =========================================================
+   PWA
+========================================================= */
+
+if(
+    "serviceWorker" in navigator
+){
+
+    window.addEventListener(
+        "load",
+        () => {
+
+            navigator.serviceWorker
+                .register(
+                    "./service-worker.js"
+                )
+                .catch(
+                    () => {}
+                );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   FOCUS
+========================================================= */
+
+window.addEventListener(
+    "load",
+    () => {
+
+        setTimeout(
+            () => prompt.focus(),
+            300
+        );
+
+    }
+);
+
 </script>
 
 </body>
